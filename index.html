@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>克卜勒第三定律｜行星數據實驗室</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e33;--panel2:#1b2942;--text:#edf3ff;--muted:#a9b8d3;--line:#30415f;--cyan:#66d9ef;--gold:#ffd166;--green:#7ee0b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1c3152 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.55}
+main{max-width:1050px;margin:auto;padding:30px 18px 50px}.hero{margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:.82rem;letter-spacing:.12em;font-weight:700}.hero h1{font-size:clamp(1.8rem,4vw,2.8rem);margin:8px 0}.hero p{color:var(--muted);margin:0;max-width:700px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:linear-gradient(145deg,var(--panel),#111a2d);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 30px #0002}.wide{grid-column:1/-1}h2{font-size:1.12rem;margin:0 0 14px}.planet-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.planet{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:11px 7px;cursor:pointer;text-align:center;transition:.15s}.planet:hover{border-color:var(--cyan)}.planet.active{border-color:var(--cyan);background:#1e4053;box-shadow:inset 0 0 0 1px var(--cyan)}.planet .symbol{font-size:1.5rem;display:block}.planet small{color:var(--muted)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:6px}.field input{width:100%;background:#0c1527;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit;font-size:1rem;outline:none}.field input:focus{border-color:var(--cyan)}.unit{font-size:.78rem;color:var(--muted);margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{border:1px solid var(--line);background:#22334f;color:var(--text);border-radius:9px;padding:8px 12px;cursor:pointer}.btn:hover{border-color:var(--cyan)}
+.formulas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.formula{background:#0e192c;border:1px solid var(--line);border-radius:13px;padding:14px}.formula .name{color:var(--muted);font-size:.84rem}.formula .eq{font-size:1.12rem;font-weight:700;margin:5px 0;color:var(--gold)}.formula output{font-size:1.2rem;color:var(--green);font-weight:700;overflow-wrap:anywhere}.note{color:var(--muted);font-size:.86rem;margin-top:12px}
+.observation{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center}.ratio{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;color:var(--green);margin:3px 0}.status{display:inline-block;border-radius:999px;padding:5px 10px;font-size:.82rem;background:#233b38;color:var(--green)}.status.warn{background:#473925;color:var(--gold)}.barlist{display:grid;gap:10px}.barrow{display:grid;grid-template-columns:74px 1fr 95px;gap:9px;align-items:center;font-size:.85rem}.track{height:9px;background:#26334b;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:99px}.barrow b{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}tbody tr.current{background:#1d3448}
+footer{color:var(--muted);font-size:.82rem;margin-top:18px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.formulas{grid-template-columns:1fr}.observation{grid-template-columns:1fr}.planet-list{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="eyebrow">PHYSICS INQUIRY · SOLAR SYSTEM</div>
+<h1>克卜勒第三定律｜行星數據實驗室</h1>
+<p>選擇行星並修改軌道半長軸 R 與公轉週期 T，觀察 T² 與 R³ 的關係。所有結果會即時更新。</p>
+</header>
+<div class="grid">
+<section class="panel">
+<h2>① 選擇行星</h2>
+<div class="planet-list" id="planetList"></div>
+</section>
+<section class="panel">
+<h2>② 修改行星數值</h2>
+<div class="fields">
+<div class="field"><label for="rInput">軌道半長軸 R</label><input id="rInput" type="number" min="0.000001" step="any" value="1"><div class="unit">單位：AU（天文單位）</div></div>
+<div class="field"><label for="tInput">公轉週期 T</label><input id="tInput" type="number" min="0.000001" step="any" value="1"><div class="unit">單位：年</div></div>
+</div>
+<div class="actions"><button class="btn" id="resetBtn">還原選定行星數據</button><button class="btn" id="clearBtn">清空數值</button></div>
+<p class="note">AU：地球與太陽的平均距離。此頁以「年」作為公轉週期單位。</p>
+</section>
+<section class="panel wide">
+<h2>③ 三個公式自動計算</h2>
+<div class="formulas">
+<div class="formula"><div class="name">公式一｜公轉週期平方</div><div class="eq">T² = T × T</div><output id="t2">1</output><div class="unit">單位：年²</div></div>
+<div class="formula"><div class="name">公式二｜軌道半長軸立方</div><div class="eq">R³ = R × R × R</div><output id="r3">1</output><div class="unit">單位：AU³</div></div>
+<div class="formula"><div class="name">公式三｜比例值</div><div class="eq">T² / R³</div><output id="ratio">1</output><div class="unit">單位：年² / AU³</div></div>
+</div>
+</section>
+<section class="panel wide">
+<h2>④ 克卜勒第三定律觀察區</h2>
+<div class="observation">
+<div>
+<p style="margin:0;color:var(--muted)">目前行星的 T² / R³</p>
+<div class="ratio" id="bigRatio">1.0000</div>
+<span class="status" id="status">接近太陽系行星的共同比例</span>
+<p class="note" id="explain">克卜勒第三定律指出：繞同一中心天體運行的行星，公轉週期平方與軌道半長軸立方成正比，因此 T² / R³ 會接近固定值。</p>
+</div>
+<div>
+<div style="font-weight:650;margin-bottom:10px">六顆行星的比例值比較</div>
+<div class="barlist" id="bars"></div>
+</div>
+</div>
+</section>
+<section class="panel wide">
+<h2>⑤ 六顆行星數據比較表</h2>
+<div style="overflow-x:auto">
+<table><thead><tr><th>行星</th><th>R（AU）</th><th>T（年）</th><th>T²（年²）</th><th>R³（AU³）</th><th>T²/R³</th></tr></thead><tbody id="dataTable"></tbody></table>
+</div>
+<footer>資料為常用近似值；因四捨五入與軌道並非完美圓形，比例值可能略有差異。R 指軌道半長軸，不是行星到太陽距離的即時值。</footer>
+</section>
+</div>
+</main>
+<script>
+const planets=[
+{name:"水星",symbol:"☿",R:0.3871,T:0.2408},
+{name:"金星",symbol:"♀",R:0.7233,T:0.6152},
+{name:"地球",symbol:"🌍",R:1,T:1},
+{name:"火星",symbol:"♂",R:1.5237,T:1.8808},
+{name:"木星",symbol:"♃",R:5.2028,T:11.862},
+{name:"土星",symbol:"♄",R:9.5388,T:29.457}
+];
+let selected=2;
+const $=id=>document.getElementById(id);
+const fmt=(n,d=6)=>Number.isFinite(n)?Number(n.toPrecision(d)).toString():"—";
+function makeButtons(){
+ $("planetList").innerHTML=planets.map((p,i)=>`<button class="planet ${i===selected?'active':''}" data-i="${i}"><span class="symbol">${p.symbol}</span><strong>${p.name}</strong><br><small>R ${p.R} AU</small></button>`).join("");
+ document.querySelectorAll(".planet").forEach(b=>b.addEventListener("click",()=>{selected=+b.dataset.i;loadSelected();}));
+}
+function values(){const R=Number($("rInput").value),T=Number($("tInput").value);if(!(R>0&&T>0&&Number.isFinite(R)&&Number.isFinite(T)))return null;return {R,T,T2:T*T,R3:R*R*R,ratio:T*T/(R*R*R)};}
+function update(){
+ const v=values(), valid=!!v;
+ ["t2","r3","ratio","bigRatio"].forEach(id=>$(id).textContent=valid?fmt(id==="t2"?v.T2:id==="r3"?v.R3:v.ratio,7):"請輸入大於 0 的數值");
+ if(!valid){$("status").textContent="請檢查輸入數值";$("status").className="status warn";$("explain").textContent="R 與 T 必須是大於 0 的有效數字，才能計算三個公式。";}
+ else{
+  const diff=Math.abs(v.ratio-1)/1*100;
+  $("status").textContent=diff<5?"符合度高：比例值接近 1":"比例值與 1 有差異";
+  $("status").className="status"+(diff<5?"":" warn");
+  $("explain").textContent=`目前 T²/R³ = ${fmt(v.ratio,7)}。以 AU 與年為單位，繞太陽運行的行星此比例理論上接近 1。自行修改數值後，可觀察比例值如何改變。`;
+ }
+ renderTable();renderBars();
+}
+function renderTable(){
+ $("dataTable").innerHTML=planets.map((p,i)=>{const R=i===selected?Number($("rInput").value):p.R,T=i===selected?Number($("tInput").value):p.T;const ok=R>0&&T>0&&Number.isFinite(R)&&Number.isFinite(T);return `<tr class="${i===selected?'current':''}"><td>${p.symbol} ${p.name}${i===selected?'（目前）':''}</td><td>${fmt(R,6)}</td><td>${fmt(T,6)}</td><td>${ok?fmt(T*T,6):'—'}</td><td>${ok?fmt(R**3,6):'—'}</td><td>${ok?fmt(T*T/R**3,6):'—'}</td></tr>`}).join("");
+}
+function renderBars(){
+ const ratios=planets.map((p,i)=>{const R=i===selected?Number($("rInput").value):p.R,T=i===selected?Number($("tInput").value):p.T;return {name:p.name,symbol:p.symbol,val:R>0&&T>0?T*T/R**3:NaN};});
+ const max=Math.max(1,...ratios.filter(x=>Number.isFinite(x.val)).map(x=>x.val));
+ $("bars").innerHTML=ratios.map(x=>`<div class="barrow"><span>${x.symbol} ${x.name}</span><div class="track"><div class="fill" style="width:${Number.isFinite(x.val)?Math.min(100,x.val/max*100):0}%"></div></div><b>${fmt(x.val,4)}</b></div>`).join("");
+}
+function loadSelected(){const p=planets[selected];$("rInput").value=p.R;$("tInput").value=p.T;makeButtons();update();}
+$("rInput").addEventListener("input",update);$("tInput").addEventListener("input",update);
+$("resetBtn").addEventListener("click",loadSelected);
+$("clearBtn").addEventListener("click",()=>{$("rInput").value="";$("tInput").value="";update();});
+makeButtons();update();
+</script>
+</body>
+</html>
